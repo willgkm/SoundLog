@@ -1,0 +1,41 @@
+{
+  "name": "auth-service",
+  "version": "1.0.0",
+  "description": "Node.js Auth Service with Express, TypeScript, Prisma, JWT, and Argon2",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "cross-env NODE_ENV=test jest",
+    "test:coverage": "npm test -- --coverage",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:generate": "prisma generate",
+    "prisma:test:generate": "prisma generate --schema prisma/schema.test.prisma",
+    "prisma:test:push": "prisma db push --schema prisma/schema.test.prisma"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.19.0",
+    "argon2": "^0.40.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "prisma": "^5.19.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jest": "^29.5.12",
+    "@types/jsonwebtoken": "^9.0.6",
+    "@types/node": "^20.11.30",
+    "@types/supertest": "^6.0.3",
+    "cross-env": "^7.0.3",
+    "jest": "^29.7.0",
+    "ts-node-dev": "^2.0.0",
+    "ts-jest": "^29.2.3",
+    "supertest": "^6.3.4",
+    "typescript": "^5.4.5"
+  }
+}

@@ -1,0 +1,123 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id         String   @id
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  spotifyAccount SpotifyAccount?
+  userTracks     UserTrack[]
+  playlists      Playlist[]
+}
+
+model SpotifyAccount {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  accessToken   String
+  refreshToken  String
+  expiresAt     DateTime
+  scope         String
+  tokenType     String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Artist {
+  id        String   @id @default(uuid())
+  name      String
+  spotifyId String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  albums Album[]
+  tracks Track[]
+}
+
+model Album {
+  id          String   @id @default(uuid())
+  name        String
+  spotifyId   String?  @unique
+  releaseYear Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  artistId String?
+  artist   Artist? @relation(fields: [artistId], references: [id])
+
+  tracks Track[]
+}
+
+model Track {
+  id         String   @id @default(uuid())
+  name       String
+  spotifyId  String?  @unique
+  durationMs Int?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  artistId String?
+  albumId  String?
+
+  artist Artist? @relation(fields: [artistId], references: [id])
+  album  Album?  @relation(fields: [albumId], references: [id])
+
+  userTracks     UserTrack[]
+  playlistTracks PlaylistTrack[]
+}
+
+enum TrackStatus {
+  LISTENED
+  SAVED
+  DISLIKED
+  TO_LISTEN
+  IN_PROGRESS
+}
+
+model UserTrack {
+  id             String      @id @default(uuid())
+  userId         String
+  trackId        String
+  status         TrackStatus @default(SAVED)
+  sourceProvider String
+  firstSeenAt    DateTime @default(now())
+  lastUpdatedAt  DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id])
+  track Track @relation(fields: [trackId], references: [id])
+
+  @@unique([userId, trackId])
+}
+
+model Playlist {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String
+  provider  String
+  spotifyId String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id])
+  playlistTracks PlaylistTrack[]
+}
+
+model PlaylistTrack {
+  id         String   @id @default(uuid())
+  playlistId String
+  trackId    String
+  order      Int
+
+  playlist Playlist @relation(fields: [playlistId], references: [id])
+  track    Track    @relation(fields: [trackId], references: [id])
+
+  @@unique([playlistId, trackId])
+}

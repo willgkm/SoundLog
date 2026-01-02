@@ -1,0 +1,86 @@
+services:
+  auth-db:
+    image: postgres:15-alpine
+    container_name: auth-db
+    environment:
+      POSTGRES_DB: auth_service
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: auth_pass
+    volumes:
+      - auth-db-data:/var/lib/postgresql/data
+    ports:
+      - '5543:5432'
+
+  auth-service:
+    build:
+      context: ./auth-service
+    container_name: auth-service
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgresql://auth_user:auth_pass@auth-db:5432/auth_service
+      JWT_ACCESS_SECRET: dev_access_secret
+      JWT_REFRESH_SECRET: dev_refresh_secret
+    depends_on:
+      - auth-db
+    ports:
+      - '4310:3001'
+
+  catalog-db:
+    image: postgres:15-alpine
+    container_name: catalog-db
+    environment:
+      POSTGRES_DB: music_catalog
+      POSTGRES_USER: catalog_user
+      POSTGRES_PASSWORD: catalog_pass
+    volumes:
+      - catalog-db-data:/var/lib/postgresql/data
+    ports:
+      - '5544:5432'
+
+  shared-db:
+    image: postgres:15-alpine
+    container_name: shared-db
+    environment:
+      POSTGRES_DB: shared_db
+      POSTGRES_USER: shared_user
+      POSTGRES_PASSWORD: shared_pass
+    volumes:
+      - shared-db-data:/var/lib/postgresql/data
+    ports:
+      - '5545:5432'
+
+  backend:
+    build:
+      context: ./backend
+    container_name: music-catalog-backend
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://catalog_user:catalog_pass@catalog-db:5432/music_catalog
+      JWT_SECRET: dev_jwt_secret
+      SPOTIFY_CLIENT_ID: demo_client_id
+      SPOTIFY_CLIENT_SECRET: demo_client_secret
+      SPOTIFY_REDIRECT_URI: http://localhost:3000/spotify/callback
+      SPOTIFY_SCOPES: user-library-read playlist-read-private playlist-read-collaborative
+      SPOTIFY_SYNC_LIMIT: 100
+    depends_on:
+      - catalog-db
+    ports:
+      - '4311:3000'
+
+  frontend:
+    build:
+      context: ./music-catalog-frontend
+      args:
+        VITE_AUTH_API_URL: http://localhost:4310
+        VITE_BACKEND_API_URL: http://localhost:4311
+    container_name: music-catalog-frontend
+    depends_on:
+      - backend
+      - auth-service
+    ports:
+      - '4810:80'
+
+volumes:
+  auth-db-data:
+  catalog-db-data:
+  shared-db-data:

@@ -1,0 +1,11 @@
+{
+  "name": "soundlog-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "services:up": "./scripts/run.sh",
+    "services:restart": "./scripts/restart.sh",
+    "services:reset": "./scripts/reset.sh",
+    "services:down": "docker compose down"
+  }
+}
